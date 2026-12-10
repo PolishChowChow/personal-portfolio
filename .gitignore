@@ -1,0 +1,4 @@
+# sekrety produkcyjne (wzór: .env.prod.example)
+.env
+.env.prod
+.DS_Store

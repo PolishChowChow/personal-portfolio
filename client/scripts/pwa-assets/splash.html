@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=block">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    --bg: #EAF4FB; --grid: rgba(31,111,178,.12); --line: #1F6FB2; --ink: #0E2A47; --muted: #3F5F80;
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--grid) 2px, transparent 2px), linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+    background-size: 6vw 6vw;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vw;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  body.dark { --bg: #0A2342; --grid: rgba(255,255,255,.07); --line: #9FD0FF; --ink: #F2F7FC; --muted: #B5C9E0; }
+  img { width: 28vw; height: 28vw; }
+  .t { color: var(--ink); font-size: 4.2vw; font-weight: 600; }
+  .s { color: var(--muted); font-size: 3vw; letter-spacing: .1em; }
+</style>
+</head>
+<body>
+  <img src="icon.svg" alt="">
+  <div class="t">polishchowchow:~$</div>
+  <div class="s">HOMELAB · PORTFOLIO</div>
+  <script>if (location.hash === '#dark') document.body.classList.add('dark')</script>
+</body>
+</html>

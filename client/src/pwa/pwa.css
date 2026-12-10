@@ -1,0 +1,23 @@
+.pwa-hint {
+  position: fixed;
+  left: calc(var(--s-3) + env(safe-area-inset-left));
+  right: calc(var(--s-3) + env(safe-area-inset-right));
+  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 2px solid var(--c-ink);
+  background: var(--c-paper);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.pwa-hint__body { flex: 1; display: flex; flex-direction: column; gap: var(--s-1); }
+.pwa-hint__text { font-size: var(--fs-small); line-height: 1.5; }
+.pwa-hint__icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  color: var(--c-line);
+}

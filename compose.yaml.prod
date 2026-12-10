@@ -1,0 +1,156 @@
+# Produkcja (VPS-1). Obrazy client/server budowane przez GitHub Actions i publikowane w GHCR.
+#   docker compose -f compose.yaml.prod --env-file .env.prod pull
+#   docker compose -f compose.yaml.prod --env-file .env.prod up -d
+#
+# Z zewnątrz dostępny jest tylko Caddy: 443 (HTTPS, HTTP/3) oraz 80 (przekierowanie + wyzwanie ACME).
+#   https://$DOMAIN/            strona
+#   https://$DOMAIN/api/...     API (bez autoryzacji)
+#   https://$DOMAIN/grafana     Grafana, tylko z adresów GRAFANA_ALLOW (domyślnie tailnet)
+# Prometheus i exportery działają wyłącznie w sieci Dockera „portfolio”.
+name: portfolio
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  networks:
+    - portfolio
+
+x-prometheus-entrypoint: &prometheus-entrypoint
+  - /bin/sh
+  - -c
+  - >-
+    sed -e "s#__PROBE_TARGET__#$${PROBE_TARGET}#" -e "s#__BLACKBOX_MODULE__#$${BLACKBOX_MODULE}#"
+    /etc/prometheus/prometheus.yml.tmpl > /tmp/prometheus.yml &&
+    exec /bin/prometheus --config.file=/tmp/prometheus.yml --storage.tsdb.path=/prometheus
+    --storage.tsdb.retention.time=$${RETENTION}
+
+services:
+  caddy:
+    <<: *defaults
+    image: caddy:2.11.9-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Ustaw DOMAIN w .env.prod}
+      CLIENT_UPSTREAM: client:80
+      GRAFANA_ALLOW: ${GRAFANA_ALLOW:-100.64.0.0/10}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      portfolio:
+        # blackbox sprawdza https://$DOMAIN/ wewnątrz sieci: trafia prosto do Caddy, z prawdziwym certyfikatem
+        aliases:
+          - ${DOMAIN}
+    depends_on:
+      client:
+        condition: service_healthy
+      server:
+        condition: service_healthy
+
+  client:
+    <<: *defaults
+    image: ${IMAGE_PREFIX:-ghcr.io/polishchowchow/personal-portfolio}-client:${TAG:-latest}
+
+  server:
+    <<: *defaults
+    image: ${IMAGE_PREFIX:-ghcr.io/polishchowchow/personal-portfolio}-server:${TAG:-latest}
+    init: true
+    read_only: true
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PROMETHEUS_URL: http://prometheus:9090
+      TELEMETRY_CACHE_TTL: ${TELEMETRY_CACHE_TTL:-60}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
+
+  # ---------- monitoring ----------
+
+  prometheus:
+    <<: *defaults
+    image: prom/prometheus:v3.16.0
+    entrypoint: *prometheus-entrypoint
+    environment:
+      PROBE_TARGET: https://${DOMAIN}/
+      BLACKBOX_MODULE: http_2xx
+      RETENTION: ${PROMETHEUS_RETENTION:-30d}
+    volumes:
+      - ./infra/prometheus/prometheus.yml.tmpl:/etc/prometheus/prometheus.yml.tmpl:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    <<: *defaults
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SERVER_ROOT_URL: https://${DOMAIN}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Ustaw GRAFANA_ADMIN_PASSWORD w .env.prod}
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/homelab.json
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  node-exporter:
+    <<: *defaults
+    image: prom/node-exporter:v1.13.1
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro,rslave
+
+  cadvisor:
+    <<: *defaults
+    image: ghcr.io/google/cadvisor:v0.61.1
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+
+  blackbox-exporter:
+    <<: *defaults
+    image: prom/blackbox-exporter:v0.30.0
+    command: --config.file=/etc/blackbox/blackbox.yml
+    volumes:
+      - ./infra/prometheus/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+
+networks:
+  portfolio:
+    name: portfolio
+
+volumes:
+  caddy_data:
+  caddy_config:
+  prometheus_data:
+  grafana_data:

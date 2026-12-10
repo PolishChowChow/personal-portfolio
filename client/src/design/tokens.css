@@ -1,0 +1,96 @@
+/*
+ * Homelab — design tokens
+ * Źródło: artefakt „Portfolio — 5 propozycji…”, wariant S2 Homelab.
+ * Styl: rysunek techniczny / plan sieci. Niebieski tusz na kalce, czerwone adnotacje.
+ * Komponenty używają WYŁĄCZNIE tokenów semantycznych (--c-*), nigdy wartości hex.
+ */
+
+:root,
+[data-theme='light'] {
+  /* kolory */
+  --c-bg: #eaf4fb;        /* tło strony (kalka) */
+  --c-paper: #f8fcff;     /* powierzchnia kart */
+  --c-tint: #dceaf8;      /* wypełnienie pomocnicze, sloty na obraz */
+  --c-grid: rgba(31, 111, 178, 0.12); /* kratka 24 px w tle */
+  --c-ink: #0e2a47;       /* tekst główny */
+  --c-muted: #3f5f80;     /* tekst pomocniczy */
+  --c-line: #1f6fb2;      /* linie, obramowania, linki, akcent */
+  --c-soft: #cfe3f3;      /* delikatne podziały */
+  --c-red: #c0392b;       /* adnotacje odręczne, „plan”, strefa publiczna */
+  --c-ok: #1f7a4d;        /* status: działa */
+  --c-off: #8a9bb0;       /* status: wyłączone / archiwum */
+  --c-on-line: #f8fcff;   /* tekst na wypełnieniu --c-line */
+  --c-status-bar: #1f6fb2; /* iOS PWA: pas pod białym tekstem paska stanu */
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --c-bg: #0a2342;
+  --c-paper: #0f2c52;
+  --c-tint: #143762;
+  --c-grid: rgba(255, 255, 255, 0.07);
+  --c-ink: #f2f7fc;
+  --c-muted: #b5c9e0;
+  --c-line: #9fd0ff;
+  --c-soft: #22446f;
+  --c-red: #ff9a8b;
+  --c-ok: #7fe0ae;
+  --c-off: #7d8fa8;
+  --c-on-line: #0a2342;
+  --c-status-bar: #0a2342;
+
+  color-scheme: dark;
+}
+
+:root {
+  /* typografia */
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  --fs-display: clamp(36px, 5.2vw, 54px); /* H1 hero */
+  --fs-h2: clamp(30px, 3.6vw, 40px);      /* nagłówek CTA, nazwa projektu */
+  --fs-h3: 30px;
+  --fs-title: 20px;   /* tytuł karty */
+  --fs-lead: 19px;    /* lead pod H1 */
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-label: 13px;   /* nagłówki sekcji (mono, wersaliki) */
+  --fs-meta: 12px;    /* tagi, nawigacja */
+  --fs-micro: 11px;   /* etykiety kart */
+  --fs-hand: 22px;    /* adnotacja odręczna */
+  --fs-metric: 36px;  /* liczba w kafelku telemetrii */
+
+  --lh-tight: 1.08;
+  --lh-body: 1.6;
+  --tracking-label: 0.1em;
+
+  /* odstępy (siatka 4 px) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-14: 56px;
+  --s-16: 64px;
+  --s-18: 72px;
+
+  /* układ */
+  --container: 1160px;
+  --gutter: 32px;
+  --grid-size: 24px;
+  --touch: 44px;  /* minimalny cel dotyku */
+  --radius-note: 18px; /* jedyne zaokrąglenie: ramka „następne kroki” */
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 20px;
+    --fs-h3: 24px;
+  }
+}

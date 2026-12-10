@@ -1,0 +1,19 @@
+modules:
+  # produkcja: https://<domena>/ (alias domeny wskazuje w sieci Dockera na Caddy), pełna weryfikacja certyfikatu
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+
+  # dev: https://caddy/ jako localhost; certyfikat z wewnętrznego CA Caddy, którego blackbox nie zna
+  http_2xx_dev:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      headers:
+        Host: localhost
+      tls_config:
+        server_name: localhost
+        insecure_skip_verify: true

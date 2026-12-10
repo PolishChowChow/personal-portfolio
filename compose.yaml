@@ -1,0 +1,177 @@
+# Środowisko deweloperskie. Cały ruch wchodzi przez Caddy na 443.
+#   docker compose up --build
+#   https://localhost           strona (Vite, hot reload)
+#   https://localhost/api/...   API (NestJS, hot reload, bez autoryzacji)
+#   https://localhost/grafana   Grafana (admin / admin)
+# Certyfikat wystawia wewnętrzne CA Caddy, więc przeglądarka ostrzeże przy pierwszym wejściu.
+# Wszystkie usługi są w jednej sieci Dockera „portfolio-dev”; na zewnątrz wystawiony jest tylko Caddy.
+name: portfolio-dev
+
+# node_modules siedzi w wolumenie, który przeżywa przebudowę obrazu. Przy starcie: jeśli
+# package-lock.json zmienił się od ostatniej instalacji, doinstaluj zależności, potem uruchom $APP_CMD.
+x-node-dev-command: &node-dev-command
+  - /bin/sh
+  - -c
+  - >-
+    h=$$(md5sum package-lock.json | cut -d' ' -f1);
+    [ "$$(cat node_modules/.lock-hash 2>/dev/null)" = "$$h" ] ||
+    { npm install --no-audit --no-fund && echo "$$h" > node_modules/.lock-hash; };
+    exec $${APP_CMD}
+
+x-prometheus-entrypoint: &prometheus-entrypoint
+  - /bin/sh
+  - -c
+  - >-
+    sed -e "s#__PROBE_TARGET__#$${PROBE_TARGET}#" -e "s#__BLACKBOX_MODULE__#$${BLACKBOX_MODULE}#"
+    /etc/prometheus/prometheus.yml.tmpl > /tmp/prometheus.yml &&
+    exec /bin/prometheus --config.file=/tmp/prometheus.yml --storage.tsdb.path=/prometheus
+    --storage.tsdb.retention.time=$${RETENTION}
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: localhost
+      CLIENT_UPSTREAM: client:5173
+      GRAFANA_ALLOW: 0.0.0.0/0 ::/0
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - client
+      - server
+      - grafana
+    networks:
+      - portfolio
+
+  client:
+    build:
+      context: ./client
+      target: dev
+    command: *node-dev-command
+    environment:
+      APP_CMD: npm run dev -- --host 0.0.0.0
+      API_PROXY_TARGET: http://server:3000
+      VITE_HMR_CLIENT_PORT: 443
+      VITE_API_URL: /api
+      VITE_APP_NAME: polishchowchow
+    volumes:
+      - ./client:/app
+      - client_node_modules:/app/node_modules
+    networks:
+      - portfolio
+
+  server:
+    build:
+      context: ./server
+      target: dev
+    init: true
+    command: *node-dev-command
+    environment:
+      APP_CMD: npm run start:dev
+      NODE_ENV: development
+      PORT: 3000
+      PROMETHEUS_URL: http://prometheus:9090
+    volumes:
+      - ./server:/app
+      - server_node_modules:/app/node_modules
+    networks:
+      - portfolio
+
+  # ---------- monitoring: tylko w sieci Dockera, Grafana dostępna przez Caddy ----------
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    entrypoint: *prometheus-entrypoint
+    environment:
+      PROBE_TARGET: https://caddy/
+      BLACKBOX_MODULE: http_2xx_dev
+      RETENTION: 7d
+    volumes:
+      - ./infra/prometheus/prometheus.yml.tmpl:/etc/prometheus/prometheus.yml.tmpl:ro
+      - prometheus_data:/prometheus
+    networks:
+      - portfolio
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    environment:
+      GF_SERVER_ROOT_URL: https://localhost/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/homelab.json
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - portfolio
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks:
+      - portfolio
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    restart: unless-stopped
+    privileged: true
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      # sam socket, nie cały /var/run: na Docker Desktop /var/run/docker.sock jest dowiązaniem do ścieżki hosta
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # cAdvisor ≥ 0.50 czyta kontenery Dockera przez containerd
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+    networks:
+      - portfolio
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.30.0
+    restart: unless-stopped
+    command: --config.file=/etc/blackbox/blackbox.yml
+    volumes:
+      - ./infra/prometheus/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    networks:
+      - portfolio
+
+networks:
+  portfolio:
+    name: portfolio-dev
+
+volumes:
+  caddy_data:
+  caddy_config:
+  client_node_modules:
+  server_node_modules:
+  prometheus_data:
+  grafana_data:

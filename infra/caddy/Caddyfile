@@ -1,0 +1,38 @@
+# Jedyne wejście z zewnątrz: HTTPS na 443 (80 tylko przekierowuje i obsługuje wyzwanie ACME).
+#   /api/*      → NestJS (bez autoryzacji, tylko odczyt)
+#   /grafana/*  → Grafana (dostęp ograniczony do adresów z GRAFANA_ALLOW, domyślnie tailnet)
+#   reszta      → frontend
+# Prometheus i exportery nie są wystawione: działają tylko w sieci Dockera.
+#
+# DOMAIN=localhost / *.localhost → certyfikat z wewnętrznego CA Caddy (dev),
+# prawdziwa domena → Let's Encrypt automatycznie (produkcja).
+
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	@grafana path /grafana /grafana/*
+	handle @grafana {
+		@denied not remote_ip {$GRAFANA_ALLOW:100.64.0.0/10}
+		respond @denied "Forbidden" 403
+		reverse_proxy grafana:3000
+	}
+
+	handle /api/* {
+		reverse_proxy server:3000
+	}
+
+	handle {
+		reverse_proxy {$CLIENT_UPSTREAM:client:80}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
