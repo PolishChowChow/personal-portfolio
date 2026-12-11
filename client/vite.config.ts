@@ -11,7 +11,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'Portfolio · Homelab',
+        name: 'Portfolio | Homelab',
         short_name: 'Homelab',
         description: 'Portfolio: homelab, VPS-y, Tailscale, Docker i wdrożenia jako kod.',
         lang: 'pl',
@@ -32,7 +32,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: ['splash/**'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/ready/],
+        // /files/: pliki serwuje Caddy; bez tego service worker oddałby index.html zamiast PDF-a
+        navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/ready/, /^\/files\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {

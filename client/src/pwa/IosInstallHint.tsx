@@ -35,7 +35,7 @@ export function IosInstallHint() {
   return (
     <aside className="pwa-hint" role="dialog" aria-label="Zainstaluj aplikację">
       <div className="pwa-hint__body">
-        <Eyebrow>INSTALACJA · iOS</Eyebrow>
+        <Eyebrow>INSTALACJA | iOS</Eyebrow>
         <p className="pwa-hint__text">
           Dodaj portfolio do ekranu początkowego: stuknij <ShareIcon /> <strong>Udostępnij</strong>, a potem{' '}
           <strong>Do ekranu początkowego</strong>.

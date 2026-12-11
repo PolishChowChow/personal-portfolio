@@ -21,7 +21,7 @@ env:
 
 jobs:
   client:
-    name: Client · lint, test, build
+    name: Client | lint, test, build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,7 +42,7 @@ jobs:
       - run: npm run build
 
   server:
-    name: Server · lint, test, build
+    name: Server | lint, test, build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -61,7 +61,7 @@ jobs:
       - run: npm run build
 
   compose:
-    name: Compose · walidacja
+    name: Compose | walidacja
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -69,7 +69,7 @@ jobs:
       - run: docker compose -f compose.yaml.prod --env-file .env.prod.example config -q
 
   images:
-    name: Obrazy · build & push (${{ matrix.app }})
+    name: Obrazy | build & push (${{ matrix.app }})
     needs: [client, server, compose]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -107,7 +107,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   deploy:
-    name: Deploy · VPS-1 przez SSH
+    name: Deploy | VPS-1 przez SSH
     needs: images
     runs-on: ubuntu-latest
     environment: production
@@ -218,6 +218,10 @@ jobs:
           # Wdrożona wersja trwale na serwerze. Późniejszy --env-file wygrywa,
           # więc nadpisuje TAG=latest z .env.prod, także przy ręcznym użyciu aliasu.
           printf 'TAG=%s\n' "$2" > .env.deploy
+
+          # Katalog na pliki do pobrania (montowany w Caddy). Tworzony tutaj, a nie przez Dockera,
+          # bo Docker założyłby go jako root i nie dałoby się wgrać pliku przez scp.
+          mkdir -p files
 
           # Alias dcp do ręcznej obsługi (dcp ps, dcp logs -f caddy, dcp up -d).
           # Plik jest nadpisywany przy każdym deployu, a .bashrc dostaje jedną linię tylko raz.

@@ -19,11 +19,11 @@ const colors = [
 ]
 
 const type = [
-  ['--fs-display', 'Display · H1 hero', 'hl-display', 'Infrastruktura jako kod.'],
-  ['--fs-h2', 'H2 · CTA, nazwa projektu', 'hl-h2', 'Submit-a-Day'],
-  ['--fs-h3', 'H3 · nagłówek karty dużej', 'hl-h3', 'Frontend i wdrożenia'],
+  ['--fs-display', 'Display | H1 hero', 'hl-display', 'Infrastruktura jako kod.'],
+  ['--fs-h2', 'H2 | CTA, nazwa projektu', 'hl-h2', 'Submit-a-Day'],
+  ['--fs-h3', 'H3 | nagłówek karty dużej', 'hl-h3', 'Frontend i wdrożenia'],
   ['--fs-lead', 'Lead', 'hl-lead', 'Dwa VPS-y, prywatna sieć i wdrożenia z repozytorium.'],
-  ['--fs-label', 'Etykieta sekcji (mono, wersaliki)', 'hl-label', '01 · NA ŻYWO'],
+  ['--fs-label', 'Etykieta sekcji (mono, wersaliki)', 'hl-label', '01 | NA ŻYWO'],
 ]
 
 const statuses: ServiceStatus[] = ['dziala', 'budowa', 'plan', 'archiwum']
@@ -35,7 +35,7 @@ export function DesignPage() {
       <main>
         <section className="home-hero" style={{ padding: '56px 0 40px' }}>
           <div className="hl-stack" style={{ gap: 'var(--s-4)', maxWidth: 760 }}>
-            <Eyebrow>RYS. 0 · DESIGN SYSTEM</Eyebrow>
+            <Eyebrow>RYS. 0 | DESIGN SYSTEM</Eyebrow>
             <h1 className="hl-display">Homelab — rysunek techniczny sieci.</h1>
             <p className="hl-lead">
               Niebieski tusz na kalce z kratką 24 px, mono do wszystkiego, co techniczne, i czerwone odręczne
@@ -62,19 +62,19 @@ export function DesignPage() {
           <div className="hl-stack" style={{ gap: 'var(--s-6)' }}>
             {type.map(([token, name, cls, sample]) => (
               <div key={token} className="hl-stack" style={{ gap: 'var(--s-1)' }}>
-                <span className="hl-meta">{name} · {token}</span>
+                <span className="hl-meta">{name} | {token}</span>
                 <span className={cls}>{sample}</span>
               </div>
             ))}
             <div className="hl-stack" style={{ gap: 'var(--s-1)' }}>
-              <span className="hl-meta">Adnotacja odręczna · --font-hand (Caveat)</span>
+              <span className="hl-meta">Adnotacja odręczna | --font-hand (Caveat)</span>
               <Note>← maksymalnie jedna na sekcję</Note>
             </div>
           </div>
           <Facts items={[
-            { k: 'SANS', v: 'IBM Plex Sans · treść, nagłówki' },
-            { k: 'MONO', v: 'IBM Plex Mono · etykiety, tagi, dane' },
-            { k: 'HAND', v: 'Caveat · tylko adnotacje' },
+            { k: 'SANS', v: 'IBM Plex Sans | treść, nagłówki' },
+            { k: 'MONO', v: 'IBM Plex Mono | etykiety, tagi, dane' },
+            { k: 'HAND', v: 'Caveat | tylko adnotacje' },
           ]} />
         </Section>
 
@@ -143,7 +143,7 @@ export function DesignPage() {
               'Linie zamiast cieni. Głębię daje obramowanie 1 px, akcent 2 px. Bez box-shadow.',
               'Zero zaokrągleń, poza jedną odręczną ramką „następne kroki”.',
               'Linia ciągła = działa / publiczne. Linia przerywana = prywatne, plan, szkic.',
-              'Sekcje numerowane jak rysunki: „01 · NAZWA” w mono, wersalikami.',
+              'Sekcje numerowane jak rysunki: „01 | NAZWA” w mono, wersalikami.',
               'Cele dotyku min. 44 px. Fokus: czerwony obrys 2 px.',
               'Kolory tylko przez tokeny --c-*. Tryb ciemny przez [data-theme="dark"].',
             ].map((t, i) => (

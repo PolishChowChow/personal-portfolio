@@ -1,5 +1,6 @@
 # Jedyne wejście z zewnątrz: HTTPS na 443 (80 tylko przekierowuje i obsługuje wyzwanie ACME).
 #   /api/*      → NestJS (bez autoryzacji, tylko odczyt)
+#   /files/*    → pliki do pobrania z katalogu ./files na serwerze (poza repo)
 #   /grafana/*  → Grafana (dostęp ograniczony do adresów z GRAFANA_ALLOW; bez niej nikt nie wejdzie)
 #   reszta      → frontend
 # Prometheus i exportery nie są wystawione: działają tylko w sieci Dockera.
@@ -25,6 +26,21 @@
 
 	handle /api/* {
 		reverse_proxy server:3000
+	}
+
+	# Pliki do pobrania (np. CV) z katalogu ./files na serwerze, poza repozytorium.
+	# Podmiana pliku działa od razu, bez deployu. Bez listowania katalogu: zły adres → 404.
+	handle /files/* {
+		root * /srv
+		header {
+			# zawsze pobieranie, także przy wejściu prosto z linku
+			Content-Disposition attachment
+			# po podmianie pliku nikt nie dostanie starej wersji z cache
+			Cache-Control "no-cache"
+			# dokumenty z danymi osobowymi nie trafiają do wyszukiwarek
+			X-Robots-Tag "noindex, nofollow"
+		}
+		file_server
 	}
 
 	handle {

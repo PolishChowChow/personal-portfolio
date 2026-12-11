@@ -1,4 +1,6 @@
 # sekrety produkcyjne (wzór: .env.prod.example)
 .env
 .env.prod
+# pliki do pobrania (CV itp.): tylko na serwerze, repo jest publiczne
+/files/
 .DS_Store

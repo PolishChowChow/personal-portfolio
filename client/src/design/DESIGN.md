@@ -39,7 +39,7 @@ Komponenty przyjmują `tone`: `line | ok | red | muted | off` (klasa `tone-*` us
 - **Caveat**: wyłącznie adnotacje (`<Note>`), maksymalnie jedna na sekcję.
 
 ## Komponenty
-`Container`, `Section` (numerowana „01 · NAZWA”), `Grid`, `Eyebrow`, `Note`, `Card`
+`Container`, `Section` (numerowana „01 | NAZWA”), `Grid`, `Eyebrow`, `Note`, `Card`
 (`solid | dashed | strong | flat`), `Tag`, `TagList`, `StatusBadge`, `Button`, `ButtonLink`,
 `ThemeToggle`, `NodeRow`, `Flow` (`row | column`, strzałki CSS), `Metric`, `Facts`, `CheckList`,
 `TodoList`, `ThenNow`, `Zone`, `ImageSlot`.

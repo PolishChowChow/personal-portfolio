@@ -24,10 +24,10 @@ type SectionProps = {
   children: ReactNode
 }
 
-/** Sekcja: linia na górze + etykieta mono „01 · NAZWA”. */
+/** Sekcja: linia na górze + etykieta mono „01 | NAZWA”. */
 export function Section({ id, index, label, tone, aside, children }: SectionProps) {
   const heading = (
-    <h2 className={cx('hl-label', tone && `tone-${tone}`)}>{index ? `${index} · ${label}` : label}</h2>
+    <h2 className={cx('hl-label', tone && `tone-${tone}`)}>{index ? `${index} | ${label}` : label}</h2>
   )
   return (
     <section id={id} className="hl-section">
