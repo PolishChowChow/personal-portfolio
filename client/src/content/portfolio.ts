@@ -58,9 +58,9 @@ export const about = [
 export const facts = [
   { k: 'DOŚWIADCZENIE', v: 'Staż · NeuroN Foundation · 10 mies.' },
   { k: 'TERAZ', v: 'Produkcja → powrót do IT' },
-  { k: 'WYKSZTAŁCENIE', v: '[studia: kierunek, rok / ukończone]' },
-  { k: 'LOKALIZACJA', v: '[Miasto] / zdalnie' },
-  { k: 'DOSTĘPNOŚĆ', v: '[staż lub etat, od kiedy]' },
+  { k: 'WYKSZTAŁCENIE', v: 'Student Informatyki - profil inżynierski, 3 rok' },
+  { k: 'LOKALIZACJA', v: 'Katowice / zdalnie' },
+  { k: 'DOSTĘPNOŚĆ', v: 'Dostępny do pracy na etacie lub stażu' },
 ]
 
 export const job = {
@@ -70,11 +70,11 @@ export const job = {
   text: 'Pracowałem przy Lesson4Future, platformie, która wprowadzała młodych ludzi w tematykę przedsiębiorczości. Odpowiadałem za frontend i wdrożenia, a przy backendzie w Django dołożyłem drobne zmiany.',
   done: [
     'frontend aplikacji w React',
-    'wdrożenia na serwer: Debian + Nginx, konfiguracja od zera',
+    'wdrożenia na serwer: Debian + Nginx + Gunicorn, konfiguracja od zera',
     'drobne zmiany w backendzie (Django)',
     'przejąłem inicjatywę przy wdrożeniu, choć wcześniej tego nie umiałem: nauczyłem się w trakcie i doprowadziłem do działającej produkcji',
   ],
-  stack: ['React', 'Django', 'Debian', 'Nginx', 'SSH'],
+  stack: ['React', 'Django', 'Debian', 'Nginx', 'Gunicorn', 'SSH'],
   footnote: 'app.lesson4future.com · platforma nie działa już od dłuższego czasu',
   note: 'z tego jestem najbardziej dumny: wziąłem wdrożenie na siebie, zanim umiałem',
 }
@@ -92,6 +92,7 @@ export const project = {
   text: 'Aplikacja do śledzenia nawyków. Zapisuję w niej zrobione zadania, a na koniec dnia robię „submit” całego dnia. Kolejne dni budują serię, jak streak w Duolingo. Backend działa w kontenerze na moim VPS-ie i jest dostępny tylko w prywatnej sieci Tailscale.',
   done: [
     'projekt i interfejs aplikacji w React',
+    'własny design w stylistyce Pokémonów: questy na każdy dzień, poziomy i seria dni',
     'backend / API w NestJS',
     'konteneryzacja i wdrożenie na VPS-2',
     'dostęp przez Tailscale z własną domeną i SSL (Nginx Proxy Manager)',
@@ -105,6 +106,13 @@ export const project = {
     { name: 'API NestJS · Docker', where: 'VPS-2' },
     { name: 'MySQL', where: 'VPS-2' },
   ] as FlowStep[],
+  screenshot: {
+    src: '/submit.png',
+    width: 636,
+    height: 785,
+    alt: 'Ekran główny Submit-a-Day: seria 5 dni, poziom 2 i lista dzisiejszych questów z przyciskiem „Submit a Day”',
+    caption: 'ekran główny: seria, poziom i dzisiejsze questy',
+  },
 }
 
 export const zones: Array<{ id: string; tone: Tone; dashed: boolean; hosts: string[] }> = [
@@ -129,13 +137,14 @@ export const services: Array<{ name: string; where: string; what: string; learne
   { name: 'Sieć Tailscale', where: 'wszystkie węzły', what: 'Prywatna sieć mesh łącząca VPS-y i PC. Administracja wyłącznie po niej.', learned: 'VPN, WireGuard, ACL', status: 'dziala' },
   { name: 'AdGuard Home + exit node', where: 'Raspberry Pi', what: 'Filtrowanie DNS dla całej sieci i wyjście do internetu przez Tailscale.', learned: 'DNS, routing, exit node', status: 'archiwum' },
   { name: 'Prometheus + Grafana', where: 'VPS-2 · Tailscale', what: 'Metryki serwerów i kontenerów, dashboardy i alerty. Wybrane liczby trafiają na tę stronę przez API.', learned: 'PromQL, exportery, alerting', status: 'plan' },
+  { name: 'Jenkins', where: '[gdzie — np. VPS-2 · Docker]', what: 'Uczę się Jenkinsa: pipeline zapisany w Jenkinsfile, porównuję go z GitHub Actions, którego używam na co dzień.', learned: 'Jenkinsfile, agenci, pipeline CI/CD', status: 'budowa' },
 ]
 
 export const skills: Array<{ name: string; tone: Tone; dashed: boolean; items: string[] }> = [
   { name: 'INFRASTRUKTURA I SIECI', tone: 'line', dashed: false, items: ['Linux / VPS', 'SSH', 'Docker / Compose', 'Portainer', 'Nginx Proxy Manager', 'SSL / TLS', 'DNS / AdGuard', 'Tailscale', 'Maszyny wirtualne'] },
   { name: 'AUTOMATYZACJA', tone: 'line', dashed: false, items: ['Ansible', 'GitHub Actions', 'Bash'] },
-  { name: 'PROGRAMOWANIE I WEB', tone: 'line', dashed: false, items: ['React', 'NestJS', 'TypeScript / JavaScript', 'MySQL', 'React Native', 'Kotlin', 'Web design', 'Git'] },
-  { name: 'UCZĘ SIĘ TERAZ', tone: 'red', dashed: true, items: ['Prometheus / PromQL', 'Grafana', '[kolejny temat]'] },
+  { name: 'PROGRAMOWANIE I WEB', tone: 'line', dashed: false, items: ['React', 'NestJS', 'TypeScript / JavaScript', 'Python', 'Django', 'MySQL', 'PostgreSQL', 'React Native', 'Kotlin', 'Web design', 'Git'] },
+  { name: 'UCZĘ SIĘ TERAZ', tone: 'red', dashed: true, items: ['Jenkins', 'Prometheus / PromQL', 'Grafana'] },
 ]
 
 export const todo = [
@@ -151,5 +160,5 @@ export const contact = {
   title: 'Chcę, żeby to, co robię po godzinach, stało się moją pracą.',
   text: 'Szukam pracy w IT: staż, junior, wsparcie IT, administracja albo DevOps. [Miasto / zdalnie] · Chętnie pokażę całe środowisko na rozmowie.',
   email: 'bartlomiej.stoklosa@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/bart%C5%82omiej-stok%C5%82osa-537a77244/',
+  linkedin: 'https://www.linkedin.com/in/polishchowchow/'
 }

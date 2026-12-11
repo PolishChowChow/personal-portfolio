@@ -1,6 +1,6 @@
 import {
-  ButtonLink, Card, CheckList, Container, Eyebrow, Facts, Flow, Grid, ImageSlot, Metric, NodeRow,
-  Note, Section, StatusBadge, TagList, ThenNow, TodoList, Zone,
+  ButtonLink, Card, CheckList, Container, Eyebrow, Facts, Flow, Grid, Metric, NodeRow,
+  Note, Screenshot, Section, StatusBadge, TagList, ThenNow, TodoList, Zone,
 } from '@/design/components'
 import { SiteHeader } from '@/components/SiteHeader'
 import { useTelemetry } from '@/features/telemetry/useTelemetry'
@@ -121,7 +121,7 @@ export function HomePage() {
               </div>
               <div className="hl-split__side" style={{ gap: 'var(--s-4)' }}>
                 <Flow steps={c.project.flow} direction="column" />
-                <ImageSlot label="Zrzuty ekranu aplikacji" />
+                <Screenshot {...c.project.screenshot} />
               </div>
             </div>
           </Card>

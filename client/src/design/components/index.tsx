@@ -283,3 +283,13 @@ export function Zone({ id, tone, dashed, hosts }: { id: string; tone: Tone; dash
 export function ImageSlot({ label }: { label: string }) {
   return <div className="hl-slot">{label}</div>
 }
+
+/** Zrzut ekranu w ramce slotu; width/height zapobiegają przeskakiwaniu układu przy ładowaniu. */
+export function Screenshot({ src, alt, caption, width, height }: { src: string; alt: string; caption?: string; width: number; height: number }) {
+  return (
+    <figure className="hl-shot">
+      <img className="hl-shot__img" src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      {caption && <figcaption className="hl-meta">{caption}</figcaption>}
+    </figure>
+  )
+}
