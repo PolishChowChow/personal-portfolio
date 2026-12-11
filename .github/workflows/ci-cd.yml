@@ -200,8 +200,6 @@ jobs:
       # compose + konfiguracja Caddy, Prometheusa i Grafany (montowana z ./infra)
       - name: Wyślij compose.yaml.prod i infra/
         run: scp -r compose.yaml.prod infra "deploy:$DEPLOY_PATH/"
-      - name: Wyślij .env.prod
-        run: scp .env.prod "deploy:$DEPLOY_PATH/.env.prod"
       - name: Pull i restart
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
