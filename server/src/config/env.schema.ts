@@ -5,7 +5,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   /** Dozwolone originy CORS, rozdzielone przecinkami. Pusty = CORS wyłączony (ten sam origin przez proxy). */
   CORS_ORIGINS: z.string().default(''),
-  /** Adres Prometheusa w sieci prywatnej (Tailscale), np. http://prometheus:9090. Pusty = brak telemetrii. */
+  /** Adres Prometheusa w sieci Dockera, np. http://prometheus:9090. Pusty = brak telemetrii. */
   PROMETHEUS_URL: z.union([z.url(), z.literal('')]).default(''),
   /** Jak długo trzymać odpowiedź telemetrii w pamięci (s). */
   TELEMETRY_CACHE_TTL: z.coerce.number().int().positive().default(60),

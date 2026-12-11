@@ -107,7 +107,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   deploy:
-    name: Deploy · VPS-1 przez Tailscale
+    name: Deploy · VPS-1 przez SSH
     needs: images
     runs-on: ubuntu-latest
     environment: production
@@ -116,36 +116,98 @@ jobs:
       packages: read
     env:
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
     steps:
+      # Zanim cokolwiek trafi na serwer: czy sekrety environment „production” są ustawione
+      # i czy mają sensowny format. Zgłasza wszystkie problemy naraz, nie tylko pierwszy.
+      - name: Sprawdź sekrety
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          errors=0
+          fail() { echo "::error title=Sekrety deployu::$1"; errors=$((errors + 1)); }
+
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || fail "Brak sekretu $name w environment production"
+          done
+
+          if [ -n "$DEPLOY_PORT" ] && ! [[ "$DEPLOY_PORT" =~ ^[0-9]+$ && "$DEPLOY_PORT" -ge 1 && "$DEPLOY_PORT" -le 65535 ]]; then
+            fail "DEPLOY_PORT musi być liczbą 1-65535"
+          fi
+
+          case "$DEPLOY_PATH" in
+            ''|/*) ;;
+            *) fail "DEPLOY_PATH musi być ścieżką bezwzględną (zaczynać się od /)" ;;
+          esac
+
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+
+          # Klucz musi być prywatny i bez hasła (-P '' nie pozwala ssh-keygen pytać o hasło).
+          if [ -n "$DEPLOY_SSH_KEY" ]; then
+            printf '%s\n' "$DEPLOY_SSH_KEY" > "$tmp/key"
+            chmod 600 "$tmp/key"
+            ssh-keygen -y -P '' -f "$tmp/key" > /dev/null 2>&1 \
+              || fail "DEPLOY_SSH_KEY nie jest poprawnym kluczem prywatnym bez hasła"
+          fi
+
+          # known_hosts musi mieć wpis dokładnie dla tego hosta i portu,
+          # dla portu innego niż 22 w postaci [host]:port. Przy złym porcie błąd zgłoszono wyżej.
+          if [ -n "$DEPLOY_KNOWN_HOSTS" ] && [ -n "$DEPLOY_HOST" ] && [[ "${DEPLOY_PORT:-22}" =~ ^[0-9]+$ ]]; then
+            port=${DEPLOY_PORT:-22}
+            if [ "$port" = 22 ]; then entry=$DEPLOY_HOST; else entry="[$DEPLOY_HOST]:$port"; fi
+            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$tmp/known_hosts"
+            ssh-keygen -F "$entry" -f "$tmp/known_hosts" > /dev/null \
+              || fail "DEPLOY_KNOWN_HOSTS nie ma wpisu dla $entry (wygeneruj: ssh-keyscan -p $port $DEPLOY_HOST)"
+          fi
+
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::Problemy z sekretami: $errors. Settings → Environments → production."
+            exit 1
+          fi
+          echo "Sekrety deployu: OK"
+
       - uses: actions/checkout@v7
 
-      # SSH jest dostępne tylko w tailnecie: runner dołącza jako węzeł z tagiem tag:ci.
-      - uses: tailscale/github-action@v4
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-
-      - name: Klucz SSH
+      # SSH na publiczny adres VPS, na porcie DEPLOY_PORT (domyślnie 22). Odcisk serwera jest
+      # przypięty przez DEPLOY_KNOWN_HOSTS, więc połączenie z podstawionym hostem zostanie odrzucone.
+      # Host, port, użytkownik i klucz siedzą w ~/.ssh/config pod aliasem „deploy”,
+      # więc ssh i scp niżej nie potrzebują własnych flag.
+      - name: Konfiguracja SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host deploy
+            HostName $DEPLOY_HOST
+            Port ${DEPLOY_PORT:-22}
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 15
+          EOF
+          chmod 600 ~/.ssh/config
 
       # compose + konfiguracja Caddy, Prometheusa i Grafany (montowana z ./infra)
       - name: Wyślij compose.yaml.prod i infra/
-        run: scp -i ~/.ssh/id_deploy -r compose.yaml.prod infra "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+        run: scp -r compose.yaml.prod infra "deploy:$DEPLOY_PATH/"
 
       - name: Pull i restart
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "$GHCR_TOKEN" | ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+          echo "$GHCR_TOKEN" | ssh deploy \
             "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
-          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "
+          ssh deploy "
             set -e
             cd '$DEPLOY_PATH'
             export TAG='${{ github.sha }}'

@@ -5,7 +5,7 @@
 # Z zewnątrz dostępny jest tylko Caddy: 443 (HTTPS, HTTP/3) oraz 80 (przekierowanie + wyzwanie ACME).
 #   https://$DOMAIN/            strona
 #   https://$DOMAIN/api/...     API (bez autoryzacji)
-#   https://$DOMAIN/grafana     Grafana, tylko z adresów GRAFANA_ALLOW (domyślnie tailnet)
+#   https://$DOMAIN/grafana     Grafana, tylko z adresów GRAFANA_ALLOW (wymagane w .env.prod)
 # Prometheus i exportery działają wyłącznie w sieci Dockera „portfolio”.
 name: portfolio
 
@@ -41,7 +41,7 @@ services:
     environment:
       DOMAIN: ${DOMAIN:?Ustaw DOMAIN w .env.prod}
       CLIENT_UPSTREAM: client:80
-      GRAFANA_ALLOW: ${GRAFANA_ALLOW:-100.64.0.0/10}
+      GRAFANA_ALLOW: ${GRAFANA_ALLOW:?Ustaw GRAFANA_ALLOW w .env.prod}
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

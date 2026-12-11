@@ -1,6 +1,6 @@
 # Jedyne wejście z zewnątrz: HTTPS na 443 (80 tylko przekierowuje i obsługuje wyzwanie ACME).
 #   /api/*      → NestJS (bez autoryzacji, tylko odczyt)
-#   /grafana/*  → Grafana (dostęp ograniczony do adresów z GRAFANA_ALLOW, domyślnie tailnet)
+#   /grafana/*  → Grafana (dostęp ograniczony do adresów z GRAFANA_ALLOW; bez niej nikt nie wejdzie)
 #   reszta      → frontend
 # Prometheus i exportery nie są wystawione: działają tylko w sieci Dockera.
 #
@@ -18,7 +18,7 @@
 
 	@grafana path /grafana /grafana/*
 	handle @grafana {
-		@denied not remote_ip {$GRAFANA_ALLOW:100.64.0.0/10}
+		@denied not remote_ip {$GRAFANA_ALLOW:127.0.0.1/32}
 		respond @denied "Forbidden" 403
 		reverse_proxy grafana:3000
 	}
