@@ -200,18 +200,34 @@ jobs:
       # compose + konfiguracja Caddy, Prometheusa i Grafany (montowana z ./infra)
       - name: Wyślij compose.yaml.prod i infra/
         run: scp -r compose.yaml.prod infra "deploy:$DEPLOY_PATH/"
+      # Skrypt idzie na serwer przez stdin ('REMOTE' w cudzysłowie: nic nie rozwija się na runnerze),
+      # a ścieżka i tag jako argumenty $1 i $2.
       - name: Pull i restart
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          TAG: ${{ github.sha }}
         run: |
-          echo "$GHCR_TOKEN" | ssh deploy \
-            "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
-          ssh deploy "
-            set -e
-            cd '$DEPLOY_PATH'
-            export TAG='${{ github.sha }}'
-            docker compose -f compose.yaml.prod --env-file .env.prod pull
-            docker compose -f compose.yaml.prod --env-file .env.prod up -d --remove-orphans --wait
-            docker image prune -f
-            docker logout ghcr.io
-          "
+          echo "$GHCR_TOKEN" | ssh deploy "docker login ghcr.io -u '$GHCR_USER' --password-stdin"
+          ssh deploy bash -s -- "$DEPLOY_PATH" "$TAG" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          # Wylogowanie z GHCR także wtedy, gdy deploy się nie uda.
+          trap 'docker logout ghcr.io > /dev/null' EXIT
+
+          # Wdrożona wersja trwale na serwerze. Późniejszy --env-file wygrywa,
+          # więc nadpisuje TAG=latest z .env.prod, także przy ręcznym użyciu aliasu.
+          printf 'TAG=%s\n' "$2" > .env.deploy
+
+          # Alias dcp do ręcznej obsługi (dcp ps, dcp logs -f caddy, dcp up -d).
+          # Plik jest nadpisywany przy każdym deployu, a .bashrc dostaje jedną linię tylko raz.
+          printf "alias dcp='docker compose -f %s/compose.yaml.prod --env-file %s/.env.prod --env-file %s/.env.deploy'\n" \
+            "$PWD" "$PWD" "$PWD" > ~/.portfolio_aliases
+          hook='[ -f ~/.portfolio_aliases ] && . ~/.portfolio_aliases'
+          grep -qxF "$hook" ~/.bashrc 2> /dev/null || printf '%s\n' "$hook" >> ~/.bashrc
+
+          dc() { docker compose -f compose.yaml.prod --env-file .env.prod --env-file .env.deploy "$@"; }
+          dc pull
+          dc up -d --remove-orphans --wait
+          docker image prune -f
+          REMOTE
