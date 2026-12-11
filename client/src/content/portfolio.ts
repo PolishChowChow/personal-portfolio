@@ -158,7 +158,7 @@ export const todo = [
 
 export const contact = {
   title: 'Chcę, żeby to, co robię po godzinach, stało się moją pracą.',
-  text: 'Szukam pracy w IT: staż, junior, wsparcie IT, administracja albo DevOps. [Miasto / zdalnie] · Chętnie pokażę całe środowisko na rozmowie.',
+  text: 'Szukam pracy w IT: staż, junior, wsparcie IT, administracja albo DevOps. Katowice / zdalnie · Chętnie pokażę całe środowisko na rozmowie.',
   email: 'bartlomiej.stoklosa@gmail.com',
   linkedin: 'https://www.linkedin.com/in/polishchowchow/'
 }
