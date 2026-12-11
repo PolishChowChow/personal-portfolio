@@ -5,7 +5,7 @@
 import type { FlowStep, ServiceStatus, Tone } from '@/design/components'
 
 export const GITHUB_URL = 'https://github.com/PolishChowChow'
-export const DOMAIN = '[twojadomena.pl]'
+export const DOMAIN = 'polishchowchow.com'
 
 export const nav = [
   { href: '#omnie', label: 'O mnie' },
@@ -21,7 +21,7 @@ export const hero = {
   eyebrow: 'RYS. 1 · MOJE ŚRODOWISKO, WIDOK OGÓLNY',
   title: 'Zaczynałem od ręcznych wdrożeń na Debianie. Dziś mam infrastrukturę jako kod.',
   lead:
-    'Jestem [Imię Nazwisko]. Mam za sobą 10-miesięczny staż (frontend i wdrożenia). Dziś pracuję na produkcji, a po godzinach utrzymuję własną infrastrukturę. Mam dwa VPS-y. Na jednym działa ta strona pod moją domeną. Na drugim działają Nextcloud, Portainer, Nginx Proxy Manager, backend mojej aplikacji Submit-a-Day i prywatne projekty w Dockerze. Wszystkie mają SSL, własne nazwy domenowe i są dostępne tylko w mojej sieci Tailscale. Stan serwera widać na żywo niżej.',
+    'Jestem Bartłomiej Stokłosa. Mam za sobą 10-miesięczny staż (frontend i wdrożenia). Dziś pracuję na produkcji, a po godzinach utrzymuję własną infrastrukturę. Mam dwa VPS-y. Na jednym działa ta strona pod moją domeną. Na drugim działają Nextcloud, Portainer, Nginx Proxy Manager, backend mojej aplikacji Submit-a-Day i prywatne projekty w Dockerze. Wszystkie mają SSL, własne nazwy domenowe i są dostępne tylko w mojej sieci Tailscale. Stan serwera widać na żywo niżej.',
   note: '← publicznie tylko portfolio. Reszta wyłącznie w Tailscale.',
 }
 
@@ -101,7 +101,7 @@ export const project = {
   flow: [
     { name: 'Przeglądarka', where: 'React' },
     { name: 'Tailscale', where: 'prywatna sieć' },
-    { name: 'NPM · api.[domena]', where: 'SSL' },
+    { name: 'NPM · api.vps-enchanted-forrest.com', where: 'SSL' },
     { name: 'API NestJS · Docker', where: 'VPS-2' },
     { name: 'MySQL', where: 'VPS-2' },
   ] as FlowStep[],
@@ -109,7 +109,7 @@ export const project = {
 
 export const zones: Array<{ id: string; tone: Tone; dashed: boolean; hosts: string[] }> = [
   { id: 'INTERNET · PUBLICZNE', tone: 'red', dashed: false, hosts: [`${DOMAIN} → VPS-1 · portfolio (HTTPS)`] },
-  { id: 'TAILNET · PRYWATNE', tone: 'line', dashed: true, hosts: ['cloud.[domena] → Nextcloud', 'docker.[domena] → Portainer', 'proxy.[domena] → NPM', 'api.[domena] → backendy', '[nazwa].[domena] → prywatne projekty'] },
+  { id: 'TAILNET · PRYWATNE', tone: 'line', dashed: true, hosts: ['cloud.vps-enchanted-forrest.com → Nextcloud', 'docker.vps-enchanted-forrest.com → Portainer', 'proxy.vps-enchanted-forrest.com → NPM', 'api.vps-enchanted-forrest.com → backendy', '[nazwa].vps-enchanted-forrest.com → prywatne projekty'] },
   { id: 'ADMINISTRACJA', tone: 'line', dashed: true, hosts: ['SSH tylko przez Tailscale', 'logowanie kluczem', 'konfiguracja w Ansible'] },
 ]
 
@@ -150,6 +150,6 @@ export const todo = [
 export const contact = {
   title: 'Chcę, żeby to, co robię po godzinach, stało się moją pracą.',
   text: 'Szukam pracy w IT: staż, junior, wsparcie IT, administracja albo DevOps. [Miasto / zdalnie] · Chętnie pokażę całe środowisko na rozmowie.',
-  email: '[email@twojadomena.pl]',
-  linkedin: '#kontakt',
+  email: 'bartlomiej.stoklosa@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/bart%C5%82omiej-stok%C5%82osa-537a77244/',
 }
