@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  Obraz podglądu linku (og:image / twitter:image), 1200×630.
+  Render: ./scripts/pwa-assets/og-image.sh (z katalogu client/) → public/og-image.png
+  Styl jak strona: plan sieci na kalce, ciemny motyw (lepiej widoczny w feedach), czerwone adnotacje.
+-->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@700&display=block">
+<style>
+  :root {
+    --bg: #0A2342; --paper: #0F2C52; --grid: rgba(255,255,255,.07); --ink: #F2F7FC; --muted: #B5C9E0;
+    --line: #9FD0FF; --soft: #22446F; --red: #FF9A8B; --ok: #7FE0AE; --off: #7D8FA8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    position: relative;
+  }
+  /* ramka rysunku technicznego */
+  .frame { position: absolute; inset: 28px; border: 2px solid var(--line); }
+  .corner { position: absolute; width: 14px; height: 14px; border: 2px solid var(--line); background: var(--bg); }
+  .c1 { top: -8px; left: -8px; } .c2 { top: -8px; right: -8px; } .c3 { bottom: -8px; left: -8px; } .c4 { bottom: -8px; right: -8px; }
+
+  .wrap { position: absolute; inset: 28px; padding: 52px 56px 44px; display: grid; grid-template-columns: 1fr 350px; gap: 44px; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .eyebrow { font-size: 15px; letter-spacing: .14em; color: var(--line); }
+  h1 { margin: 20px 0 0; font-size: 76px; line-height: 1.02; font-weight: 700; letter-spacing: -.02em; }
+  .lead { margin: 26px 0 0; font-size: 28px; line-height: 1.32; color: var(--muted); max-width: 640px; }
+  .lead b { color: var(--ink); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; }
+  .tag { font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 6px 10px; border: 1.5px solid var(--line); color: var(--line); }
+  .domain { position: absolute; left: 84px; bottom: 66px; font-size: 24px; font-weight: 600; }
+  .domain span { color: var(--red); }
+
+  /* prawa kolumna: węzły sieci jak w hero strony */
+  .side { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+  .card { background: var(--paper); border: 2px solid var(--line); padding: 14px 16px 6px; }
+  .card .head { font-size: 13px; letter-spacing: .12em; color: var(--muted); padding-bottom: 8px; }
+  .node { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--soft); }
+  .node .n { font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .node .r { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--muted); text-align: right; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(127,224,174,.18); }
+  .dot.off { background: var(--off); box-shadow: none; }
+  .note { font-family: 'Caveat', cursive; font-size: 34px; color: var(--red); line-height: 1; transform: rotate(-3deg); margin: 6px 0 0 8px; }
+</style>
+</head>
+<body>
+  <div class="frame"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow mono">PORTFOLIO · HOMELAB · DEVOPS</div>
+      <h1>Bartłomiej<br>Stokłosa</h1>
+      <p class="lead">Od ręcznych wdrożeń na Debianie do <b>infrastruktury jako kod</b>.</p>
+      <div class="tags">
+        <span class="tag">Linux</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span>
+        <span class="tag">Ansible</span><span class="tag">Prometheus + Grafana</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <div class="head mono">WĘZŁY SIECI</div>
+        <div class="node"><span class="n"><i class="dot"></i>VPS-1</span><span class="r">portfolio · publiczny</span></div>
+        <div class="node"><span class="n"><i class="dot"></i>VPS-2</span><span class="r">usługi · Docker</span></div>
+        <div class="node"><span class="n"><i class="dot"></i>PC</span><span class="r">dev · VM</span></div>
+        <div class="node"><span class="n"><i class="dot off"></i>Raspberry Pi</span><span class="r">archiwum</span></div>
+      </div>
+      <div class="note">stan serwera na żywo ↗</div>
+    </div>
+  </div>
+  <div class="domain mono"><span>~$</span> polishchowchow.com</div>
+</body>
+</html>

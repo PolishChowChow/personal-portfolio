@@ -30,7 +30,7 @@ export default defineConfig({
       workbox: {
         // powłoka aplikacji; ekrany startowe iOS (2,7 MB) celowo poza precache
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['splash/**'],
+        globIgnores: ['splash/**', 'og-image.png'], // og-image: tylko dla podglądu linków
         navigateFallback: '/index.html',
         // /files/: pliki serwuje Caddy; bez tego service worker oddałby index.html zamiast PDF-a
         navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/ready/, /^\/files\//],
