@@ -15,9 +15,12 @@ export const envSchema = z.object({
    * Pusty = zapytania bez tokenu: limit 60/h, więc dłuższy cache (10 min zamiast 60 s).
    */
   GITHUB_TOKEN: z.string().default(''),
-  /** Repozytorium i plik workflow, z którego /api/cicd czyta przebiegi. */
-  GITHUB_REPO: z.string().regex(/^[\w.-]+\/[\w.-]+$/).default('PolishChowChow/personal-portfolio'),
-  GITHUB_WORKFLOW: z.string().default('ci-cd.yml'),
+  /**
+   * Repozytorium i plik workflow, z którego /api/cicd czyta przebiegi.
+   * Nie GITHUB_*: GitHub Actions sam ustawia GITHUB_WORKFLOW (nazwa workflow) i nadpisałby wartość w CI.
+   */
+  CICD_REPO: z.string().regex(/^[\w.-]+\/[\w.-]+$/).default('PolishChowChow/personal-portfolio'),
+  CICD_WORKFLOW: z.string().default('ci-cd.yml'),
 });
 
 export type Env = z.infer<typeof envSchema>;

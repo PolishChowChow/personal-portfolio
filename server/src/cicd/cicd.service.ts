@@ -44,8 +44,8 @@ export class CicdService {
   }
 
   private async collect(): Promise<CicdResponse> {
-    const repo = this.config.get('GITHUB_REPO', { infer: true });
-    const workflow = this.config.get('GITHUB_WORKFLOW', { infer: true });
+    const repo = this.config.get('CICD_REPO', { infer: true });
+    const workflow = this.config.get('CICD_WORKFLOW', { infer: true });
     const token = this.config.get('GITHUB_TOKEN', { infer: true });
     const actionsUrl = `https://github.com/${repo}/actions/workflows/${workflow}`;
     const empty: CicdResponse = {

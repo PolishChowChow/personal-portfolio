@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { CicdService } from './cicd.service.js';
 
 function service(env: Record<string, unknown> = {}) {
-  const values = { GITHUB_TOKEN: '', GITHUB_REPO: 'me/repo', GITHUB_WORKFLOW: 'ci-cd.yml', ...env };
+  const values = { GITHUB_TOKEN: '', CICD_REPO: 'me/repo', CICD_WORKFLOW: 'ci-cd.yml', ...env };
   const config = { get: (key: string) => values[key as keyof typeof values] } as unknown as ConfigService<any, true>;
   return new CicdService(config);
 }
