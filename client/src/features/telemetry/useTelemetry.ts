@@ -7,7 +7,8 @@ import { api } from '@/api/client'
  */
 export type TelemetryResponse = {
   updatedAt: string
-  metrics: Record<string, { value: string; unit?: string }>
+  /** `series`: przebieg z 24 h ([czas unix s, wartość]), `decimals`: dokładność jego wartości. */
+  metrics: Record<string, { value: string; unit?: string; decimals?: number; series?: Array<[number, number]> }>
 }
 
 export function useTelemetry() {

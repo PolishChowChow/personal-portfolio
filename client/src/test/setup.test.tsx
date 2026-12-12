@@ -36,6 +36,26 @@ describe('setup aplikacji', () => {
     expect(get).toHaveBeenCalledWith('/telemetry')
   })
 
+  it('rysuje wykres 24 h z serii z API; strzałki pokazują kolejne pomiary', async () => {
+    jest.spyOn(api, 'get').mockImplementation(async (url) =>
+      url === '/telemetry'
+        ? {
+            data: {
+              updatedAt: '2026-12-12T12:00:00Z', source: 'prometheus',
+              metrics: { cpu: { value: '7', unit: '%', decimals: 0, series: [[1_765_533_600, 3], [1_765_534_500, 12], [1_765_535_400, 7]] } },
+            },
+          }
+        : Promise.reject(new Error('offline')),
+    )
+    renderApp('/')
+    const chart = await screen.findByRole('img', { name: /^CPU, ostatnie 24 h: min 3 %, maks 12 %, teraz 7 %/ })
+    expect(screen.getAllByText('wykres 24 h z Prometheusa').length).toBeGreaterThan(0) // pozostałe kafelki bez danych
+    chart.focus()
+    expect(await screen.findByText('7 %')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(await screen.findByText('12 %')).toBeInTheDocument()
+  })
+
   it('kafelek ostatniego wdrożenia pokazuje dane z /cicd i historię przebiegów', async () => {
     const run = (number: number, result: string) => ({
       number, result, at: '2026-12-11T23:50:33Z', durationSec: 152, sha: 'abc1234',

@@ -5,6 +5,7 @@ import './components.css'
 import { STATUS, type ServiceStatus, type Tone } from './status'
 
 export type { ServiceStatus, Tone } from './status'
+export { Sparkline, type SparkPoint } from './Sparkline'
 
 const cx = (...c: Array<string | false | undefined>) => c.filter(Boolean).join(' ')
 
@@ -223,7 +224,7 @@ export function Metric({ label, host, value, unit, query, chart }: MetricProps) 
         <span className="hl-metric__number">{value}</span>
         {unit && <span className="hl-metric__unit">{unit}</span>}
       </div>
-      <div className="hl-metric__chart">{chart ?? 'wykres 24 h z Prometheusa'}</div>
+      <div className={cx('hl-metric__chart', chart != null && 'hl-metric__chart--filled')}>{chart ?? 'wykres 24 h z Prometheusa'}</div>
       <code className="hl-metric__query">{query}</code>
     </Card>
   )

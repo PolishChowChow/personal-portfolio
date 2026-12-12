@@ -1,6 +1,6 @@
 import {
   ButtonLink, Card, CheckList, Container, Eyebrow, Facts, Flow, Grid, Metric, NodeRow,
-  Screenshot, Section, StatusBadge, TagList, ThenNow, TodoList, Zone,
+  Screenshot, Section, Sparkline, StatusBadge, TagList, ThenNow, TodoList, Zone,
 } from '@/design/components'
 import { SiteHeader } from '@/components/SiteHeader'
 import { DeployMetric } from '@/features/cicd/DeployMetric'
@@ -37,6 +37,11 @@ function LiveSection() {
               value={live?.value ?? m.placeholder}
               unit={live?.unit ?? m.unit}
               query={m.query}
+              chart={
+                live?.series && live.series.length > 1 ? (
+                  <Sparkline points={live.series} label={m.label} unit={live.unit} decimals={live.decimals} />
+                ) : undefined
+              }
             />
           )
         })}
