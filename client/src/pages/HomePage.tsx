@@ -3,6 +3,7 @@ import {
   Screenshot, Section, StatusBadge, TagList, ThenNow, TodoList, Zone,
 } from '@/design/components'
 import { SiteHeader } from '@/components/SiteHeader'
+import { DeployMetric } from '@/features/cicd/DeployMetric'
 import { useTelemetry } from '@/features/telemetry/useTelemetry'
 import * as c from '@/content/portfolio'
 import './home.css'
@@ -25,6 +26,8 @@ function LiveSection() {
     >
       <Grid>
         {c.metrics.map((m) => {
+          // ostatnie wdrożenie pochodzi z GitHub Actions (/api/cicd), nie z Prometheusa
+          if (m.id === 'deploy') return <DeployMetric key={m.id} def={m} />
           const live = data?.metrics[m.id]
           return (
             <Metric

@@ -201,9 +201,18 @@ export function Flow({ steps, direction = 'row' }: { steps: FlowStep[]; directio
   )
 }
 
-type MetricProps = { label: string; host: string; value: string; unit?: string; query: string }
+type MetricProps = {
+  label: string
+  host: string
+  value: string
+  unit?: string
+  /** Opis źródła pod kafelkiem: zapytanie PromQL albo własna treść (np. linki). */
+  query: ReactNode
+  /** Zawartość pola wykresu; domyślnie placeholder. */
+  chart?: ReactNode
+}
 
-export function Metric({ label, host, value, unit, query }: MetricProps) {
+export function Metric({ label, host, value, unit, query, chart }: MetricProps) {
   return (
     <Card className="hl-metric">
       <div className="hl-metric__head">
@@ -214,7 +223,7 @@ export function Metric({ label, host, value, unit, query }: MetricProps) {
         <span className="hl-metric__number">{value}</span>
         {unit && <span className="hl-metric__unit">{unit}</span>}
       </div>
-      <div className="hl-metric__chart">wykres 24 h z Prometheusa</div>
+      <div className="hl-metric__chart">{chart ?? 'wykres 24 h z Prometheusa'}</div>
       <code className="hl-metric__query">{query}</code>
     </Card>
   )

@@ -10,6 +10,14 @@ export const envSchema = z.object({
   /** Jak długo trzymać odpowiedź telemetrii w pamięci (s). */
   TELEMETRY_CACHE_TTL: z.coerce.number().int().positive().default(60),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+  /**
+   * Fine-grained token GitHuba (tylko to repo, Actions: Read-only) do /api/cicd.
+   * Pusty = zapytania bez tokenu: limit 60/h, więc dłuższy cache (10 min zamiast 60 s).
+   */
+  GITHUB_TOKEN: z.string().default(''),
+  /** Repozytorium i plik workflow, z którego /api/cicd czyta przebiegi. */
+  GITHUB_REPO: z.string().regex(/^[\w.-]+\/[\w.-]+$/).default('PolishChowChow/personal-portfolio'),
+  GITHUB_WORKFLOW: z.string().default('ci-cd.yml'),
 });
 
 export type Env = z.infer<typeof envSchema>;

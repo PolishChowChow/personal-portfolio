@@ -1,0 +1,36 @@
+/* historia przebiegów w miejscu wykresu kafelka metryki */
+.hl-runs {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+}
+
+.hl-runs__item {
+  flex: 1;
+  max-width: 14px;
+  background: var(--tone);
+  opacity: 0.85;
+}
+
+.hl-runs__item:hover,
+.hl-runs__item:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--tone);
+  outline-offset: 1px;
+}
+
+.hl-runs__item--running {
+  animation: hl-runs-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes hl-runs-pulse {
+  from { opacity: 0.35; }
+  to { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-runs__item--running { animation: none; }
+}

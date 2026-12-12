@@ -74,6 +74,8 @@ services:
       PROMETHEUS_URL: http://prometheus:9090
       TELEMETRY_CACHE_TTL: ${TELEMETRY_CACHE_TTL:-60}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
+      # /api/cicd; bez tokenu też działa, z limitem 60 zapytań/h
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
 
   # ---------- monitoring ----------
 

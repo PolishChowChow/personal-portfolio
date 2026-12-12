@@ -30,5 +30,15 @@ describe('API (e2e)', () => {
     expect(res.headers['cache-control']).toBe('public, max-age=60');
   });
 
+  it('GET /api/cicd → 200; gdy GitHub nie odpowiada, pusta odpowiedź zamiast błędu', async () => {
+    // bez prawdziwego GitHuba w testach (supertest nie używa fetch)
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 503 }));
+    const res = await request(app.getHttpServer()).get('/api/cicd').expect(200);
+    fetch.mockRestore();
+    expect(res.body).toMatchObject({ source: 'none', lastDeploy: null, runs: [] });
+    expect(res.body.actionsUrl).toMatch(/^https:\/\/github\.com\/.+\/actions\/workflows\/ci-cd\.yml$/);
+    expect(res.headers['cache-control']).toBe('public, max-age=60');
+  });
+
   it('nieznana trasa → 404', () => request(app.getHttpServer()).get('/api/nope').expect(404));
 });

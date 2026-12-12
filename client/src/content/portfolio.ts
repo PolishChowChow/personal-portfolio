@@ -38,7 +38,7 @@ export const metrics: MetricDef[] = [
   { id: 'cpu', label: 'CPU', host: 'VPS-2', unit: '%', placeholder: '[X]', query: '100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100' },
   { id: 'ram', label: 'PAMIĘĆ RAM', host: 'VPS-2', unit: '%', placeholder: '[X]', query: '(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100' },
   { id: 'cert', label: 'NAJBLIŻSZY KONIEC CERTYFIKATU', host: 'wszystkie domeny', unit: 'dni', placeholder: '[X]', query: 'min(probe_ssl_earliest_cert_expiry - time()) / 86400' },
-  { id: 'deploy', label: 'OSTATNIE WDROŻENIE', host: 'GitHub Actions', unit: '[HH:MM]', placeholder: '[DD.MM]', query: 'źródło: GitHub Actions API, nie Prometheus' },
+  { id: 'deploy', label: 'OSTATNIE WDROŻENIE', host: 'GitHub Actions', unit: '', placeholder: '12.12.2026', query: 'źródło: GitHub Actions API (przebiegi na main), nie Prometheus' },
 ]
 
 export const teleFlow: FlowStep[] = [

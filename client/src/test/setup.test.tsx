@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { api } from '@/api/client'
 import { env } from '@/config/env'
@@ -26,12 +26,41 @@ describe('setup aplikacji', () => {
   })
 
   it('pokazuje telemetrię z API na stronie głównej', async () => {
-    const get = jest.spyOn(api, 'get').mockResolvedValue({
-      data: { updatedAt: '2026-12-10T12:00:00Z', source: 'prometheus', metrics: { cpu: { value: '42', unit: '%' } } },
-    })
+    const get = jest.spyOn(api, 'get').mockImplementation(async (url) =>
+      url === '/telemetry'
+        ? { data: { updatedAt: '2026-12-10T12:00:00Z', source: 'prometheus', metrics: { cpu: { value: '42', unit: '%' } } } }
+        : Promise.reject(new Error('offline')),
+    )
     renderApp('/')
     expect(await screen.findByText('42')).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('/telemetry')
+  })
+
+  it('kafelek ostatniego wdrożenia pokazuje dane z /cicd i historię przebiegów', async () => {
+    const run = (number: number, result: string) => ({
+      number, result, at: '2026-12-11T23:50:33Z', durationSec: 152, sha: 'abc1234',
+      message: `zmiana ${number}`, url: `https://github.com/x/y/actions/runs/${number}`,
+    })
+    jest.spyOn(api, 'get').mockImplementation(async (url) =>
+      url === '/cicd'
+        ? {
+            data: {
+              updatedAt: '2026-12-12T00:00:00Z', source: 'github', lastDeploy: run(9, 'success'),
+              runs: [run(10, 'running'), run(9, 'success'), run(8, 'failure')],
+              stats: { successRate: 50, avgDurationSec: 152 }, actionsUrl: 'https://github.com/x/y/actions',
+            },
+          }
+        : Promise.reject(new Error('offline')),
+    )
+    renderApp('/')
+    expect(await screen.findByRole('link', { name: '#9 · abc1234' })).toHaveAttribute('href', 'https://github.com/x/y/actions/runs/9')
+    expect(screen.getByText(/skuteczność 50% · śr\. 2 min 32 s/)).toBeInTheDocument()
+    const history = screen.getByRole('list', { name: /Ostatnie przebiegi/ })
+    expect(within(history).getAllByRole('listitem').map((el) => el.getAttribute('aria-label'))).toEqual([
+      '#8 · nieudany · 2 min 32 s · zmiana 8',
+      '#9 · udany · 2 min 32 s · zmiana 9',
+      '#10 · w toku · 2 min 32 s · zmiana 10',
+    ])
   })
 
   it('przełącza motyw jasny/ciemny', async () => {
